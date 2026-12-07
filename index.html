@@ -291,7 +291,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:
       <div class="hb-top">
         <div class="hb-left">
           <div class="hb-eyebrow">Total Followers</div>
-          <div class="hb-number">20,314</div>
+          <div class="hb-number" id="hbNumber">20,314</div>
           <div class="hb-sub">As of <span id="followersAsOf">Oct 31, 2026</span></div>
         </div>
         <div class="hb-stats">
@@ -356,6 +356,7 @@ const MONTHS = {
     engagements: [6, 5, 2, 3, 27, 34, 11, 35, 24, 23, 7, 40, 32, 35, 34, 7, 7, 6, 2, 0, 0, 8, 36, 12, 81, 24, 19, 123, 69, 15, 20],
     followers: [8, 3, 2, 9, 9, 25, 10, 14, 21, 18, 2, 17, 12, 14, 12, 12, 8, 2, 8, 8, 9, 11, 11, 7, 52, 38, 14, 32, 31, 8, 8],
     totalImp: 274939, totalEng: 747, totalFol: 435,
+    totalFollowers: 20314, followersAsOf: "Oct 31, 2026",
     peakDay: "Oct 12", peakVal: "43,282",
     impTagClass: "amber", impTagText: "🔥 Strong month",
     audience: {
@@ -379,6 +380,7 @@ const MONTHS = {
     engagements: [9, 2, 4, 6, 0, 1, 5, 18, 7, 196, 227, 24, 14, 17, 4, 16, 4, 37, 14, 4, 25, 12, 16, 4, 6, 3, 2, 8, 1, 0],
     followers: [4, 6, 5, 6, 1, 6, 7, 14, 8, 108, 154, 8, 10, 5, 5, 15, 14, 10, 6, 8, 10, 15, 11, 7, 4, 3, 6, 11, 12, 9],
     totalImp: 153965, totalEng: 686, totalFol: 488,
+    totalFollowers: 20083, followersAsOf: "Sep 30, 2026",
     peakDay: "Sep 11", peakVal: "73,012",
     impTagClass: "amber", impTagText: "🔥 Strong month",
     audience: {
@@ -402,6 +404,7 @@ const MONTHS = {
     engagements: [2, 3, 5, 0, 2, 0, 0, 0, 0, 1, 0, 29, 24, 13, 2, -1, 2, 19, 15, 11, 59, 70, 36, 59, 70, 28, 27, 32, 32, 33, 17],
     followers: [3, 2, 3, 8, 15, 12, 2, 8, 4, 5, 8, 8, 8, 17, 10, 1, 7, 10, 27, 24, 16, 7, 5, 14, 35, 29, 12, 11, 20, 17, 20],
     totalImp: 83026, totalEng: 590, totalFol: 368,
+    totalFollowers: 20182, followersAsOf: "Aug 31, 2026",
     peakDay: "Aug 29", peakVal: "26,849",
     impTagClass: "amber", impTagText: "🔥 Strong month",
     audience: {
@@ -425,6 +428,7 @@ const MONTHS = {
     engagements: [98, 86, 33, 10, 7, 22, 29, 25, 9, 14, 8, 8, 3, 6, 3, 4, 2],
     followers: [17, 24, 5, 10, 4, 2, 12, 6, 9, 10, 4, 1, 11, 8, 17, 10, 0],
     totalImp: 25137, totalEng: 367, totalFol: 150,
+    totalFollowers: 19814, followersAsOf: "Jul 31, 2026",
     peakDay: "Jul 15", peakVal: "6,153",
     impTagClass: "green", impTagText: "📈 Growing",
     audience: {
@@ -517,8 +521,8 @@ function switchMonth(val){
     set('mbPeak','—');set('mbPeakS','See monthly');
     set('impSub','All months combined — daily impressions');
     set('folSub','All months combined — follower growth');
-  const asOfAll=document.getElementById('followersAsOf');
-  if(asOfAll){const keys=Object.keys(MONTHS);const lastRange=MONTHS[keys[keys.length-1]].range;const parts=lastRange.split('–');asOfAll.textContent=parts.length>1?parts[1].trim():lastRange;}
+  const latestM=Object.values(MONTHS).reduce((a,b)=>Date.parse(b.followersAsOf)>Date.parse(a.followersAsOf)?b:a);const tfA=latestM.totalFollowers;
+  set('hbNumber',tfA!=null?tfA.toLocaleString():'—');set('kpiFolTag',tfA!=null?`Total: ${tfA.toLocaleString()}`:'Total: —');set('followersAsOf',tfA!=null?latestM.followersAsOf:'—');
     IC.data.labels=combLabels;IC.data.datasets[0].data=combImp;IC.update();
     FC.data.labels=combLabels;FC.data.datasets[0].data=combFol;FC.update();
     drawSparkline('spark1',combImp,'#6366F1','rgba(99,102,241,0.12)');
@@ -548,8 +552,8 @@ function switchMonth(val){
     set('mbPeak',d.peakDay);set('mbPeakS',`${d.peakVal} impressions`);
     set('impSub',`Post views — ${d.range}`);
     set('folSub',`New followers per day — ${d.label}`);
-  const asOf=document.getElementById('followersAsOf');
-  if(asOf){const parts=d.range.split('–');asOf.textContent=parts.length>1?parts[1].trim():d.range;}
+  const tfM=d.totalFollowers;
+  set('hbNumber',tfM!=null?tfM.toLocaleString():'—');set('kpiFolTag',tfM!=null?`Total: ${tfM.toLocaleString()}`:'Total: —');set('followersAsOf',tfM!=null?d.followersAsOf:'—');
     IC.data.labels=d.labels;IC.data.datasets[0].data=d.impressions;IC.update();
     FC.data.labels=d.labels;FC.data.datasets[0].data=d.followers;FC.update();
     drawSparkline('spark1',d.impressions,'#6366F1','rgba(99,102,241,0.12)');
